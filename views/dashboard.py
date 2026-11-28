@@ -6,12 +6,12 @@ from plotly.subplots import make_subplots
 
 from core import CHART_CONFIG, callout, html, load_data, panel_title, stats, style_fig
 
-TEAL, AMBER, CORAL, PURPLE, CYAN = "#2dd4bf", "#fbbf24", "#fb7185", "#a78bfa", "#60a5fa"
+TEAL, AMBER, CORAL, PURPLE, CYAN = "#0e7490", "#818cf8", "#db2777", "#4338ca", "#06b6d4"
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter, sans-serif", color="#8a94a8"),
+    font=dict(family="Inter, sans-serif", color="#4b5568"),
     margin=dict(l=8, r=8, t=56, b=8),
-    hoverlabel=dict(bgcolor="#0d1220", bordercolor="#1b2338", font=dict(family="Inter", size=12, color="#e6eaf2")),
+    hoverlabel=dict(bgcolor="#ffffff", bordercolor="#e3e7ef", font=dict(family="Inter", size=12, color="#14213d")),
 )
 
 
@@ -126,11 +126,11 @@ with tab1:
 
     def color_efficiency(val):
         if val >= 22:
-            return "background: linear-gradient(90deg, rgba(0,212,170,0.25), transparent); color: #00D4AA;"
+            return "background: linear-gradient(90deg, rgba(14,116,144,0.18), transparent); color: #0e7490;"
         elif val >= 19:
-            return "background: linear-gradient(90deg, rgba(255,179,71,0.2), transparent); color: #FFB347;"
+            return "background: linear-gradient(90deg, rgba(67,56,202,0.14), transparent); color: #4338ca;"
         else:
-            return "background: linear-gradient(90deg, rgba(255,107,107,0.2), transparent); color: #FF6B6B;"
+            return "background: linear-gradient(90deg, rgba(219,39,119,0.14), transparent); color: #db2777;"
 
     styled_lb = leaderboard.style.map(color_efficiency, subset=["Avg Efficiency Score"])
     st.dataframe(styled_lb, use_container_width=True, height=420)
@@ -162,7 +162,7 @@ with tab2:
                 locations=state_geo["State_Code"],
                 z=state_geo["Avg_Shipping_Days"],
                 locationmode="USA-states",
-                colorscale=[[0, "#0d9488"], [0.35, "#fbbf24"], [0.65, "#f97316"], [1, "#ef4444"]],
+                colorscale=[[0, "#0e7490"], [0.35, "#a5b4fc"], [0.65, "#f472b6"], [1, "#db2777"]],
                 colorbar=dict(title="Avg Days", thickness=12, len=0.6),
                 text=state_geo["State/Province"],
                 customdata=state_geo[["Orders", "Avg_Efficiency", "On_Time_Pct"]].values,
@@ -182,7 +182,7 @@ with tab2:
                 scope="usa",
                 bgcolor="rgba(0,0,0,0)",
                 lakecolor="rgba(0,0,0,0)",
-                landcolor="#111830",
+                landcolor="#eef1f6",
                 showlakes=True,
             ),
             **PLOTLY_LAYOUT,
@@ -196,7 +196,7 @@ with tab2:
                 locations=state_geo["State_Code"],
                 z=state_geo["Avg_Efficiency"],
                 locationmode="USA-states",
-                colorscale=[[0, "#ef4444"], [0.35, "#f97316"], [0.65, "#fbbf24"], [1, "#0d9488"]],
+                colorscale=[[0, "#db2777"], [0.35, "#f472b6"], [0.65, "#a5b4fc"], [1, "#0e7490"]],
                 colorbar=dict(title="Score", thickness=12, len=0.6),
                 text=state_geo["State/Province"],
                 customdata=state_geo[["Orders", "Avg_Shipping_Days", "On_Time_Pct"]].values,
@@ -216,7 +216,7 @@ with tab2:
                 scope="usa",
                 bgcolor="rgba(0,0,0,0)",
                 lakecolor="rgba(0,0,0,0)",
-                landcolor="#111830",
+                landcolor="#eef1f6",
                 showlakes=True,
             ),
             **PLOTLY_LAYOUT,
@@ -476,7 +476,7 @@ with tab4:
             custom_data=["Order ID", "City", "Ship Mode", "Route Efficiency Score"],
         )
         fig_timeline.update_traces(
-            marker=dict(size=7, line=dict(width=0.5, color="#0d1220")),
+            marker=dict(size=7, line=dict(width=0.5, color="#ffffff")),
             hovertemplate=(
                 "<b>%{customdata[0]}</b><br>"
                 "City: %{customdata[1]}<br>"
@@ -589,7 +589,7 @@ with tab5:
                 z=heatmap_pivot.values,
                 x=heatmap_pivot.columns.tolist(),
                 y=heatmap_pivot.index.tolist(),
-                colorscale=[[0, "#0d9488"], [0.4, "#fbbf24"], [1, "#ef4444"]],
+                colorscale=[[0, "#0e7490"], [0.4, "#a5b4fc"], [1, "#db2777"]],
                 colorbar=dict(title="Delay %", thickness=10),
                 text=heatmap_pivot.values,
                 texttemplate="%{text:.0f}%",
@@ -750,7 +750,7 @@ with tab6:
             category_orders={"Ship Mode": ["Same Day", "First Class", "Second Class", "Standard Class"]},
         )
         fig_frontier.update_traces(
-            marker=dict(size=5, line=dict(width=0.3, color="#0d1220")),
+            marker=dict(size=5, line=dict(width=0.3, color="#ffffff")),
             hovertemplate=(
                 "Days: <b>%{x}</b><br>"
                 "Cost/Unit: <b>$%{y:.2f}</b><br>"

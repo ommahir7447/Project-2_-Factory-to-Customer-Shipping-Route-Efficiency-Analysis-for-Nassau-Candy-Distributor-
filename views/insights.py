@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 
-from core import (ACCENT, CHART_CONFIG, DANGER, MODE_COLORS, MODE_ORDER, REGION_COLORS, SUCCESS, WARN,
+from core import (ACCENT, WARM, CHART_CONFIG, DANGER, MODE_COLORS, MODE_ORDER, REGION_COLORS, SUCCESS, WARN,
                   callout, cards, html, load_data, route_table, section, stats, style_fig)
 
 df = load_data()
@@ -25,7 +25,7 @@ fastest_mode = mode.sort_values("Avg_Days").iloc[0]
 stats([
     ("Regional spread", f"{spread:.1f}%", f"Slowest ({reg.iloc[0]['Region']}) vs fastest ({reg.iloc[-1]['Region']})", ACCENT),
     ("Fastest ship mode", fastest_mode["Ship Mode"], f"{fastest_mode['Avg_Days']:,.0f} avg days", SUCCESS),
-    ("Best state", states.iloc[0]["State/Province"], f"Efficiency {states.iloc[0]['Efficiency']:.1f} · {int(states.iloc[0]['Orders'])} orders", "#60a5fa"),
+    ("Best state", states.iloc[0]["State/Province"], f"Efficiency {states.iloc[0]['Efficiency']:.1f} · {int(states.iloc[0]['Orders'])} orders", WARM),
     ("Weakest state", states.iloc[-1]["State/Province"], f"Efficiency {states.iloc[-1]['Efficiency']:.1f} · {int(states.iloc[-1]['Orders'])} orders", DANGER),
 ])
 

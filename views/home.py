@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 
-from core import (ACCENT, ACCENT_2, CHART_CONFIG, DANGER, LINKS, MODE_COLORS, MODE_ORDER, STATE_CODE_MAP, SUCCESS, WARN,
+from core import (ACCENT, ACCENT_2, WARM, CHART_CONFIG, DANGER, LINKS, MODE_COLORS, MODE_ORDER, STATE_CODE_MAP, SUCCESS, WARN,
                   cards, html, load_data, route_table, section, stats, style_fig)
 
 df = load_data()
@@ -22,7 +22,7 @@ html(f"""
 </div>
 """)
 
-c1, c2, c3, _ = st.columns([1.1, 1, 1, 2.4])
+c1, c2, c3, _ = st.columns([1.4, 1.25, 1.1, 1.9])
 c1.page_link("views/dashboard.py", label="Open the dashboard", icon=":material/arrow_forward:")
 c2.page_link("views/insights.py", label="Read the insights", icon=":material/lightbulb:")
 c3.page_link(LINKS["github"], label="Source code", icon=":material/code:")
@@ -48,12 +48,12 @@ section("At a glance", "Order volume by state",
 st_tbl = route_table(df.dropna(subset=["State_Code"]), ["State/Province", "State_Code"])
 fig = go.Figure(go.Choropleth(
     locations=st_tbl["State_Code"], z=st_tbl["Orders"], locationmode="USA-states",
-    colorscale=[[0, "#0f2a2a"], [0.4, "#14b8a6"], [1, "#5eead4"]], marker_line_color="#070a13",
+    colorscale=[[0, "#e0f2fe"], [0.45, "#0e7490"], [1, "#4338ca"]], marker_line_color="#ffffff",
     colorbar=dict(title="Orders", thickness=10, len=0.6),
     text=st_tbl["State/Province"],
     hovertemplate="<b>%{text}</b><br>%{z:,} orders<extra></extra>",
 ))
-fig.update_layout(geo=dict(scope="usa", bgcolor="rgba(0,0,0,0)", lakecolor="rgba(0,0,0,0)", landcolor="#111830"))
+fig.update_layout(geo=dict(scope="usa", bgcolor="rgba(0,0,0,0)", lakecolor="rgba(0,0,0,0)", landcolor="#eef1f6"))
 style_fig(fig, height=430)
 fig.update_layout(hovermode="closest")
 st.plotly_chart(fig, use_container_width=True, config=CHART_CONFIG)
@@ -65,5 +65,5 @@ cards([
     ("SM", "Ship mode comparison", "Lead time, spread and delay rate for Same Day, First, Second and Standard Class.", WARN),
     ("DD", "State drill-down", "Pick any state to see its top cities, order timeline and order-level details.", SUCCESS),
     ("TS", "Trends & seasonality", "Monthly volume, a month-by-mode delay heatmap and rolling averages.", DANGER),
-    ("PC", "Profitability", "Margins, cost per unit and cost per ship day by region, mode and division.", "#60a5fa"),
+    ("PC", "Profitability", "Margins, cost per unit and cost per ship day by region, mode and division.", WARM),
 ])
