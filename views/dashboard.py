@@ -69,11 +69,15 @@ stats([
     ("Sales", f"${df['Sales'].sum():,.0f}", f"{df['Gross Profit'].sum() / df['Sales'].sum() * 100:.1f}% gross margin", CYAN),
 ])
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    "Route efficiency", "Geographic map", "Ship modes", "State drill-down", "Trends", "Profitability",
-])
+SECTIONS = ["Route efficiency", "Geographic map", "Ship modes", "State drill-down", "Trends", "Profitability"]
+# Only the chosen section is built and sent to the browser, which keeps each page load light.
+section = st.segmented_control("Section", SECTIONS, default=SECTIONS[0], key="section",
+                               label_visibility="collapsed") or SECTIONS[0]
 
-with tab1:
+# Distribution charts (box, violin, scatter) look the same with a random sample, at a fraction of the payload.
+plot_df = df.sample(min(len(df), 2500), random_state=7) if len(df) > 2500 else df
+
+if section == "Route efficiency":
     st.markdown('<div class="panel-title">Average Lead Time by Route</div>', unsafe_allow_html=True)
 
     route_stats = (
@@ -112,7 +116,7 @@ with tab1:
     apply_layout(fig_lead, title="Top 20 Routes by Average Lead Time", height=580,
                  coloraxis_colorbar=dict(title="Days", thickness=12))
     fig_lead.update_yaxes(categoryorder="total ascending")
-    st.plotly_chart(fig_lead, use_container_width=True, config=CHART_CONFIG)
+    st.plotly_chart(fig_lead, width="stretch", config=CHART_CONFIG)
 
     # ── Leaderboard ──
     st.markdown('<div class="panel-title">Route Performance Leaderboard</div>', unsafe_allow_html=True)
@@ -133,12 +137,12 @@ with tab1:
             return "background: linear-gradient(90deg, rgba(219,39,119,0.14), transparent); color: #db2777;"
 
     styled_lb = leaderboard.style.map(color_efficiency, subset=["Avg Efficiency Score"])
-    st.dataframe(styled_lb, use_container_width=True, height=420)
+    st.dataframe(styled_lb, width="stretch", height=420)
 
 # ══════════════════════════════════════════════
 # TAB 2 — GEOGRAPHIC SHIPPING MAP
 # ══════════════════════════════════════════════
-with tab2:
+if section == "Geographic map":
     us_df = df.dropna(subset=["State_Code"])
 
     state_geo = (
@@ -188,7 +192,7 @@ with tab2:
             **PLOTLY_LAYOUT,
             height=460,
         )
-        st.plotly_chart(fig_map1, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_map1, width="stretch", config=CHART_CONFIG)
 
     with map_col2:
         fig_map2 = go.Figure(
@@ -222,7 +226,7 @@ with tab2:
             **PLOTLY_LAYOUT,
             height=460,
         )
-        st.plotly_chart(fig_map2, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_map2, width="stretch", config=CHART_CONFIG)
 
     # ── Regional Bottleneck ──
     st.markdown('<div class="panel-title">Regional Bottleneck Analysis</div>', unsafe_allow_html=True)
@@ -265,7 +269,7 @@ with tab2:
         )
         apply_layout(fig_bn, title="Avg Shipping Days by Region", height=400,
                      showlegend=False, coloraxis_showscale=False)
-        st.plotly_chart(fig_bn, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_bn, width="stretch", config=CHART_CONFIG)
 
     with bn_col2:
         fig_dr = px.bar(
@@ -290,13 +294,13 @@ with tab2:
         )
         apply_layout(fig_dr, title="Delay Rate (%) by Region", height=400,
                      showlegend=False, coloraxis_showscale=False)
-        st.plotly_chart(fig_dr, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_dr, width="stretch", config=CHART_CONFIG)
 
 
 # ══════════════════════════════════════════════
 # TAB 3 — SHIP MODE COMPARISON
 # ══════════════════════════════════════════════
-with tab3:
+if section == "Ship modes":
     st.markdown('<div class="panel-title">Lead Time Comparison by Ship Mode</div>', unsafe_allow_html=True)
 
     mode_stats = (
@@ -351,12 +355,12 @@ with tab3:
             ),
         )
         apply_layout(fig_mode_bar, title="Average Shipping Days by Mode", height=440, showlegend=False)
-        st.plotly_chart(fig_mode_bar, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_mode_bar, width="stretch", config=CHART_CONFIG)
 
     with sm_col2:
         # ── Box plot ──
         fig_box = px.box(
-            df,
+            plot_df,
             x="Ship Mode",
             y="Shipping Days",
             color="Ship Mode",
@@ -367,7 +371,7 @@ with tab3:
             hovertemplate="<b>%{x}</b><br>Shipping Days: %{y}<extra></extra>"
         )
         apply_layout(fig_box, title="Shipping Days Distribution by Mode", height=440, showlegend=False)
-        st.plotly_chart(fig_box, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_box, width="stretch", config=CHART_CONFIG)
 
     # ── Donut: delay rate per ship mode ──
     st.markdown('<div class="panel-title">Delay Breakdown by Ship Mode</div>', unsafe_allow_html=True)
@@ -384,7 +388,7 @@ with tab3:
             color_discrete_map={"On-Time": TEAL, "Delayed": CORAL},
         )
         apply_layout(fig_donut, title="Order Distribution: Ship Mode to Delay Status", height=440)
-        st.plotly_chart(fig_donut, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_donut, width="stretch", config=CHART_CONFIG)
 
     with donut_col2:
         # ── Summary table ──
@@ -395,13 +399,13 @@ with tab3:
         summary_tbl["Avg Efficiency"] = summary_tbl["Avg Efficiency"].round(2)
         summary_tbl = summary_tbl.set_index("Ship Mode")
         panel_title("Ship mode summary")
-        st.dataframe(summary_tbl, use_container_width=True, height=360)
+        st.dataframe(summary_tbl, width="stretch", height=360)
 
 
 # ══════════════════════════════════════════════
 # TAB 4 — ROUTE DRILL-DOWN
 # ══════════════════════════════════════════════
-with tab4:
+if section == "State drill-down":
     st.markdown('<div class="panel-title">State-Level Performance Insights</div>', unsafe_allow_html=True)
 
     available_states = sorted(df["State/Province"].unique())
@@ -462,7 +466,7 @@ with tab4:
         apply_layout(fig_city, title=f"Top Cities in {selected_state}", height=420,
                      coloraxis_colorbar=dict(title="Avg Days", thickness=10))
         fig_city.update_xaxes(tickangle=45)
-        st.plotly_chart(fig_city, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_city, width="stretch", config=CHART_CONFIG)
 
     with drill_col2:
         # ── Timeline scatter ──
@@ -488,7 +492,7 @@ with tab4:
             ),
         )
         apply_layout(fig_timeline, title=f"Shipment Timeline \u2014 {selected_state}", height=420)
-        st.plotly_chart(fig_timeline, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_timeline, width="stretch", config=CHART_CONFIG)
 
     # ── Detailed data table ──
     st.markdown('<div class="panel-title">Order-Level Shipment Details</div>', unsafe_allow_html=True)
@@ -504,7 +508,7 @@ with tab4:
 
     st.dataframe(
         detail_df,
-        use_container_width=True,
+        width="stretch",
         height=450,
         column_config={
             "Sales": st.column_config.NumberColumn("Sales ($)", format="$%.2f"),
@@ -521,7 +525,7 @@ with tab4:
 # ══════════════════════════════════════════════
 # TAB 5 — TREND & SEASONALITY ANALYSIS
 # ══════════════════════════════════════════════
-with tab5:
+if section == "Trends":
     st.markdown('<div class="panel-title">Monthly Shipping Volume Trend</div>', unsafe_allow_html=True)
 
     # ── Monthly volume line chart ──
@@ -559,7 +563,7 @@ with tab5:
     apply_layout(fig_vol, title="Monthly Order Volume & Average Lead Time", height=440)
     fig_vol.update_yaxes(title_text="Orders", secondary_y=False)
     fig_vol.update_yaxes(title_text="Avg Shipping Days", secondary_y=True)
-    st.plotly_chart(fig_vol, use_container_width=True, config=CHART_CONFIG)
+    st.plotly_chart(fig_vol, width="stretch", config=CHART_CONFIG)
 
     trend_col1, trend_col2 = st.columns(2)
 
@@ -598,7 +602,7 @@ with tab5:
             )
         )
         apply_layout(fig_heat, title="Delay Rate: Ship Mode × Month", height=380)
-        st.plotly_chart(fig_heat, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_heat, width="stretch", config=CHART_CONFIG)
 
     with trend_col2:
         # ── Quarter-over-quarter efficiency ──
@@ -638,7 +642,7 @@ with tab5:
         apply_layout(fig_qoq, title="Avg Efficiency Score by Quarter", height=380,
                      showlegend=False, coloraxis_showscale=False)
         fig_qoq.update_xaxes(tickangle=45)
-        st.plotly_chart(fig_qoq, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_qoq, width="stretch", config=CHART_CONFIG)
 
     # ── Rolling average lead-time trend ──
     st.markdown('<div class="panel-title">Rolling 30-Day Average Lead Time</div>', unsafe_allow_html=True)
@@ -684,13 +688,13 @@ with tab5:
         )
     )
     apply_layout(fig_roll, title="Daily Lead Time with Rolling Averages", height=400)
-    st.plotly_chart(fig_roll, use_container_width=True, config=CHART_CONFIG)
+    st.plotly_chart(fig_roll, width="stretch", config=CHART_CONFIG)
 
 
 # ══════════════════════════════════════════════
 # TAB 6 — PROFITABILITY & COST ANALYTICS
 # ══════════════════════════════════════════════
-with tab6:
+if section == "Profitability":
     st.markdown('<div class="panel-title">Profit Margin Analysis</div>', unsafe_allow_html=True)
 
     prof_col1, prof_col2 = st.columns(2)
@@ -698,7 +702,7 @@ with tab6:
     with prof_col1:
         # ── Profit margin by region (violin) ──
         fig_viol_r = px.violin(
-            df,
+            plot_df,
             x="Region",
             y="Profit Margin (%)",
             color="Region",
@@ -710,12 +714,12 @@ with tab6:
             hovertemplate="<b>%{x}</b><br>Margin: %{y:.1f}%<extra></extra>"
         )
         apply_layout(fig_viol_r, title="Profit Margin Distribution by Region", height=440, showlegend=False)
-        st.plotly_chart(fig_viol_r, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_viol_r, width="stretch", config=CHART_CONFIG)
 
     with prof_col2:
         # ── Profit margin by ship mode (violin) ──
         fig_viol_m = px.violin(
-            df,
+            plot_df,
             x="Ship Mode",
             y="Profit Margin (%)",
             color="Ship Mode",
@@ -728,7 +732,7 @@ with tab6:
             hovertemplate="<b>%{x}</b><br>Margin: %{y:.1f}%<extra></extra>"
         )
         apply_layout(fig_viol_m, title="Profit Margin Distribution by Ship Mode", height=440, showlegend=False)
-        st.plotly_chart(fig_viol_m, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_viol_m, width="stretch", config=CHART_CONFIG)
 
     # ── Cost-per-unit vs Shipping Days scatter ──
     st.markdown('<div class="panel-title">Cost Efficiency Frontier</div>', unsafe_allow_html=True)
@@ -737,7 +741,7 @@ with tab6:
 
     with cost_col1:
         fig_frontier = px.scatter(
-            df,
+            plot_df,
             x="Shipping Days",
             y="Cost Per Unit",
             color="Ship Mode",
@@ -761,7 +765,7 @@ with tab6:
             ),
         )
         apply_layout(fig_frontier, title="Cost Per Unit vs Shipping Days", height=460)
-        st.plotly_chart(fig_frontier, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_frontier, width="stretch", config=CHART_CONFIG)
 
     with cost_col2:
         # ── Revenue Per Unit by Division ──
@@ -817,7 +821,7 @@ with tab6:
         )
         apply_layout(fig_div, title="Revenue & Cost Per Unit by Division", height=460, barmode="group")
         fig_div.update_yaxes(categoryorder="total ascending")
-        st.plotly_chart(fig_div, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_div, width="stretch", config=CHART_CONFIG)
 
     # ── Cost Per Ship Day analysis ──
     st.markdown('<div class="panel-title">Cost Per Ship Day Analysis</div>', unsafe_allow_html=True)
@@ -851,7 +855,7 @@ with tab6:
             hovertemplate="<b>%{x}</b><br>Value: <b>$%{y:.4f}</b><extra></extra>"
         )
         apply_layout(fig_cpsd, title="Avg vs Median Cost/Ship Day by Region", height=400)
-        st.plotly_chart(fig_cpsd, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_cpsd, width="stretch", config=CHART_CONFIG)
 
     with cpsd_col2:
         # ── Sales per ship day by mode ──
@@ -891,6 +895,6 @@ with tab6:
             )
         )
         apply_layout(fig_spsd, title="Avg Sales & Profit Per Ship Day by Mode", height=400, barmode="group")
-        st.plotly_chart(fig_spsd, use_container_width=True, config=CHART_CONFIG)
+        st.plotly_chart(fig_spsd, width="stretch", config=CHART_CONFIG)
 
 

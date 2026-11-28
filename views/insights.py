@@ -40,7 +40,7 @@ fig = go.Figure(go.Bar(
 style_fig(fig, "Average shipping days by region (axis zoomed in to show the small differences)", height=360)
 fig.update_layout(hovermode="closest", showlegend=False)
 fig.update_yaxes(range=[reg["Avg_Days"].min() * 0.98, reg["Avg_Days"].max() * 1.01])
-st.plotly_chart(fig, use_container_width=True, config=CHART_CONFIG)
+st.plotly_chart(fig, width="stretch", config=CHART_CONFIG)
 
 # ── 2. Ship modes ────────────────────────────────────────────────────────────
 section("Finding 2", "Premium ship modes were not faster",
@@ -60,7 +60,7 @@ for col, metric, title, fmt in (
     f.update_layout(hovermode="closest", showlegend=False)
     lo, hi = mode[metric].min(), mode[metric].max()
     f.update_yaxes(range=[lo - (hi - lo) * 1.5, hi + (hi - lo) * 0.6])
-    col.plotly_chart(f, use_container_width=True, config=CHART_CONFIG)
+    col.plotly_chart(f, width="stretch", config=CHART_CONFIG)
 
 # ── 3. States ────────────────────────────────────────────────────────────────
 section("Finding 3", "State-level differences are where the signal is",
@@ -79,7 +79,7 @@ for col, data, title, color in ((c1, top, "Most efficient states", SUCCESS), (c2
     style_fig(f, title, height=360)
     f.update_layout(hovermode="closest", showlegend=False, margin=dict(l=8, r=40, t=56, b=8))
     f.update_yaxes(autorange="reversed")
-    col.plotly_chart(f, use_container_width=True, config=CHART_CONFIG)
+    col.plotly_chart(f, width="stretch", config=CHART_CONFIG)
 
 # ── 4. Seasonality & mix ─────────────────────────────────────────────────────
 section("Finding 4", "Q4 is the busiest quarter, but not the most delayed")

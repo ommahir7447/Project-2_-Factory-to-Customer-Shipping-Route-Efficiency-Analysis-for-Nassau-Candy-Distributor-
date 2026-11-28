@@ -56,7 +56,7 @@ fig = go.Figure(go.Choropleth(
 fig.update_layout(geo=dict(scope="usa", bgcolor="rgba(0,0,0,0)", lakecolor="rgba(0,0,0,0)", landcolor="#eef1f6"))
 style_fig(fig, height=430)
 fig.update_layout(hovermode="closest")
-st.plotly_chart(fig, use_container_width=True, config=CHART_CONFIG)
+st.plotly_chart(fig, width="stretch", config=CHART_CONFIG)
 
 section("What it does", "From orders to route decisions")
 cards([
